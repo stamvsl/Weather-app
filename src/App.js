@@ -1,25 +1,51 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import { Container } from "@mui/material";
+import SearchBar from "./components/SearchBar";
+import WeatherCard from "./components/WeatherCard";
+import { fetchWeather, fetchForecast } from "./services/weatherService";
+import ForecastList from "./components/ForecastList";
+import HourlyForecast from "./components/HourlyForecast";
+import EmptyState from "./components/EmptyState";
 
-function App() {
+export default function App() {
+  const [city, setCity] = useState("");
+  const [weather, setWeather] = useState(null);
+  const [forecast, setForecast] = useState(null);
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  const handleSearch = async () => {
+    if (!city) return;
+
+    try {
+      const current = await fetchWeather(city);
+      const nextDays = await fetchForecast(city);
+
+      setWeather(current);
+      setForecast(nextDays);
+    } catch (err) {
+      alert("City not found");
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <Container maxWidth="sm" sx={{ mt: 5 }}>
+        <SearchBar
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          onKeyPress={handleKeyPress}
+          onSearch={handleSearch}
+        />
+        {!weather && <EmptyState />}
+        <WeatherCard weather={weather} />
+        <ForecastList forecast={forecast} />
+        <HourlyForecast forecast={forecast} />
+      </Container>
+    </>
   );
 }
-
-export default App;
